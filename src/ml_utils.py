@@ -82,4 +82,4 @@ def roc_auc_approx(y_true, proba):
         fprs.append(fp / max(neg, 1))
     tprs, fprs = np.array(tprs), np.array(fprs)
     idx = np.argsort(fprs)
-    return round(float(np.trapz(tprs[idx], fprs[idx])), 4)
+    return round(float((np.trapezoid if hasattr(np, 'trapezoid') else np.trapz)(tprs[idx], fprs[idx])), 4)
