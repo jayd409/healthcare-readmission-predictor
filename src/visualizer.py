@@ -18,13 +18,13 @@ def build_dashboard(df_scored, metrics, feature_importance, test_data):
     ax.bar(range(len(age_disease)), age_disease['rate'], color='steelblue')
     ax.set_xticks(range(len(age_disease)))
     ax.set_xticklabels(age_disease.index)
-    ax.set_ylabel('Disease Rate')
+    ax.set_ylabel('Readmission Rate')
     ax.set_xlabel('Age Group')
-    ax.set_title('Disease Prevalence by Age', fontsize=12, fontweight='bold')
+    ax.set_title('30-Day Readmission Rate by Age', fontsize=12, fontweight='bold')
     ax.set_ylim([0, 1])
     for i, v in enumerate(age_disease['rate']):
         ax.text(i, v+0.03, f'{v:.1%}', ha='center')
-    charts = {'Disease by Age': fig}
+    charts = {'Readmission by Age': fig}
 
     # Chart 2: Feature importance (top 10)
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -90,12 +90,12 @@ def build_dashboard(df_scored, metrics, feature_importance, test_data):
     gender_disease['rate'] = (gender_disease['sum'] / gender_disease['count']).round(3)
     gender_labels = ['Female', 'Male']
     ax.bar(gender_labels, gender_disease['rate'].values, color=['pink', 'lightblue'])
-    ax.set_ylabel('Disease Rate')
-    ax.set_title('Disease Prevalence by Gender', fontsize=12, fontweight='bold')
+    ax.set_ylabel('Readmission Rate')
+    ax.set_title('Readmission Rate by Sex', fontsize=12, fontweight='bold')
     ax.set_ylim([0, 1])
     for i, v in enumerate(gender_disease['rate'].values):
         ax.text(i, v+0.03, f'{v:.1%}', ha='center')
-    charts['Disease by Gender'] = fig
+    charts['Readmission by Sex'] = fig
 
     # KPIs
     high_risk = (df_scored['risk_score'] >= 0.5).sum()

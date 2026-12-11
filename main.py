@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, 'src')
 
 from data_loader import load_data
-from model import train_disease_predictor
+from model import train_readmission_model
 from visualizer import build_dashboard
 from database import save_to_db, query
 
@@ -14,8 +14,8 @@ def main():
     print("\nLoading patient data...")
     df = load_data()
 
-    print("Training disease prediction model...")
-    metrics, df_scored, feature_importance, test_data = train_disease_predictor(df)
+    print("Training readmission risk model (logistic regression)...")
+    metrics, df_scored, feature_importance, test_data = train_readmission_model(df)
 
     # Print model performance
     print(f"\n  Model Performance  :")
@@ -28,7 +28,7 @@ def main():
     print(f"\n  Cohort Analysis    :")
     print(f"    Total Patients  : {len(df):,}")
     print(f"    High-Risk       : {high_risk:,} ({high_risk/len(df):.1%})")
-    print(f"    Disease Present : {df['target'].sum():,} ({df['target'].mean():.1%})")
+    print(f"    Readmitted      : {df['target'].sum():,} ({df['target'].mean():.1%})")
 
     print("\nBuilding dashboard...")
     build_dashboard(df_scored, metrics, feature_importance, test_data)
@@ -44,23 +44,23 @@ def main():
     print("\n--- SQL Analytics (SQLite) ---")
 
     # 1. Readmission/target rate by age group
-    print("\n1. Disease Rate by Age Group:")
+    print("\n1. 30-Day Readmission Rate by Age Group:")
     result = query("""
         SELECT
                CASE
-                   WHEN age < 40 THEN '30-39'
+                   WHEN age < 40 THEN 'Under 40'
                    WHEN age < 50 THEN '40-49'
                    WHEN age < 60 THEN '50-59'
                    WHEN age < 70 THEN '60-69'
                    ELSE '70+'
-               END as age_group,
+               END as age_band,
                COUNT(*) as patient_count,
-               SUM(target) as disease_count,
-               ROUND(AVG(target) * 100, 1) as disease_rate_pct,
+               SUM(target) as readmitted_count,
+               ROUND(AVG(target) * 100, 1) as readmission_rate_pct,
                ROUND(AVG(risk_score) * 100, 1) as avg_risk_score_pct
         FROM patients
-        GROUP BY age_group
-        ORDER BY age_group
+        GROUP BY age_band
+        ORDER BY age_band
     """)
     print(result.to_string(index=False))
 
@@ -75,7 +75,7 @@ def main():
                END as risk_tier,
                COUNT(*) as patient_count,
                ROUND(AVG(risk_score), 3) as avg_risk_score,
-               SUM(target) as disease_count
+               SUM(target) as readmitted_count
         FROM patients
         GROUP BY risk_tier
         ORDER BY risk_tier
@@ -88,8 +88,8 @@ def main():
         SELECT
                CASE WHEN risk_score >= 0.5 THEN 'High Risk' ELSE 'Lower Risk' END as risk_category,
                COUNT(*) as patient_count,
-               SUM(target) as disease_count,
-               ROUND(AVG(target) * 100, 1) as disease_rate_pct
+               SUM(target) as readmitted_count,
+               ROUND(AVG(target) * 100, 1) as readmission_rate_pct
         FROM patients
         GROUP BY risk_category
         ORDER BY risk_category DESC

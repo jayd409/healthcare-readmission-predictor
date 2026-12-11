@@ -1,31 +1,58 @@
 # Healthcare Readmission Predictor
 
-Predicts 30-day hospital readmission risk using CMS benchmarks. Identifies that Heart Failure has 24% readmission (vs. 17-19% for other conditions) and SNF/HHC discharge settings are key risk signals.
+Patients who bounce back to hospital soon after discharge are a cost and a warning sign. This model flags who is most at risk before they leave, so care teams can plan follow-up where it matters most.
 
-## Business Question
-Which patients have highest readmission risk and what discharge settings/conditions drive risk?
+**Live case study:** https://jayd409.github.io/projects/healthcare-readmission-predictor/
 
-## Key Findings
-- Heart Failure: 24% readmission rate; COPD 19%; Pneumonia 17% per CMS benchmarks
-- Skilled nursing facility (SNF) discharge increases risk 2.1x vs. home health care (HHC)
-- Age >75: 3.2x risk vs. <65; multiple comorbidities compound risk 2.8x
-- Early warning system: identifies high-risk cohort enabling targeted interventions (case management, home visits)
+## Business question
+Which patients are most likely to be readmitted within 30 days of discharge?
 
-## How to Run
+## Approach
+- Uses age, sex, length of stay, prior admissions, comorbidities, primary diagnosis, discharge disposition and insurance type.
+- Trains a logistic regression from scratch on 80% of patients and evaluates on the held-out 20%.
+- Stores scored patients in SQLite and summarises readmission and risk by age band and risk tier.
+
+## Key results
+- 3,000 patients, of whom 43.9% were readmitted (a deliberately high-risk simulated cohort).
+- Test AUC 0.683 with 63.0% accuracy, 51.3% sensitivity and 72.1% specificity.
+- Readmission rises with age, from 39.3% for patients under 40 to 50.4% for those 70 and over.
+- Patients flagged high-risk are readmitted at 59.3%, versus 35.6% for everyone else.
+
+## Data
+Simulated. Condition-level readmission rates start from CMS benchmarks and are raised by age, prior admissions and comorbidities, so the overall rate is well above the national average. Simulated with a fixed random seed, so every run produces identical results.
+
+## How to run
+Requires Python 3.9 or newer.
+
 ```bash
-pip install pandas numpy matplotlib seaborn scikit-learn
-python3 main.py
+git clone https://github.com/jayd409/healthcare-readmission-predictor.git
+cd healthcare-readmission-predictor
+pip install -r requirements.txt
+python main.py
 ```
-Open `outputs/readmission_dashboard.html` in your browser.
 
-## Project Structure
-- **src/data_loader.py** - Load patient records from CMS benchmark data
-- **src/model.py** - Logistic regression and risk score generation
-- **src/ml_utils.py** - Feature engineering and model evaluation
-- **src/visualizer.py** - Risk dashboards and cohort analysis
+Then open `outputs/dashboard.html` in a browser.
 
-## Tech Stack
-Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn
+## Outputs
+- `outputs/dashboard.html`
+- `outputs/patient_predictions.csv`
+- `outputs/data.db` (SQLite database)
+
+## Project structure
+```
+.gitignore
+main.py
+requirements.txt
+src/data_loader.py
+src/database.py
+src/ml_utils.py
+src/model.py
+src/utils.py
+src/visualizer.py
+```
+
+## Tech stack
+Python, pandas, NumPy, SQLite, Matplotlib, Seaborn
 
 ## Author
-Jay Desai · [jayd409@gmail.com](mailto:jayd409@gmail.com) · [Portfolio](https://jayd409.github.io)
+Jay Desai · [desai.p.jay@gmail.com](mailto:desai.p.jay@gmail.com) · [Portfolio](https://jayd409.github.io) · [GitHub](https://github.com/jayd409)

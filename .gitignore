@@ -21,4 +21,5 @@ env/
 
 # Outputs (generated on run)
 outputs/*.db
-
+outputs/*.db-journal
+data/

@@ -7,7 +7,9 @@ def load_data():
     Generate realistic healthcare readmission predictor data based on CMS Hospital Readmission
     Reduction Program benchmarks.
 
-    Overall 30-day readmission rate: ~15%
+    Simulated cohort: condition-level readmission rates are taken from CMS
+    benchmarks, then raised by age, prior admissions and comorbidities, so this
+    high-risk cohort ends up with a much higher overall rate than the national ~15%.
     High-risk conditions:
     - Heart Failure: ~24% readmission
     - COPD: ~19% readmission

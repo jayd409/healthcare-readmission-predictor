@@ -2,9 +2,9 @@ import numpy as np
 import pandas as pd
 from ml_utils import normalize, logistic_regression, logit_predict, accuracy, roc_auc_approx
 
-def train_disease_predictor(df):
+def train_readmission_model(df):
     """
-    Train logistic regression model to predict heart disease risk.
+    Train logistic regression model to predict 30-day readmission risk.
     Returns trained model, metrics, and feature importance.
     """
     # Separate features and target

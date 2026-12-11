@@ -4,9 +4,10 @@ import os
 import shutil
 import tempfile
 
-# SQLite cannot reliably write to network/FUSE-mounted filesystems.
-# We write to a temp file and copy to outputs/ for portability.
-_TMP_DB = os.path.join(tempfile.gettempdir(), 'jay_portfolio_data.db')
+# Each project keeps its own SQLite file. SQLite can be unreliable on network or
+# cloud-synced folders, so the database is built in the system temp folder and
+# copied to outputs/data.db when done.
+_TMP_DB = os.path.join(tempfile.gettempdir(), os.path.basename(os.getcwd()) + '_data.db')
 DB_PATH = os.path.join('outputs', 'data.db')
 
 
@@ -26,7 +27,7 @@ def save_to_db(df, table_name, if_exists='replace'):
         shutil.copy2(_TMP_DB, DB_PATH)
     except Exception:
         pass  # outputs/ may be on a restricted filesystem; temp copy is still usable
-    print(f"  [SQLite] Saved {len(df):,} rows → '{table_name}' ({_TMP_DB})")
+    print(f"  [SQLite] Saved {len(df):,} rows → '{table_name}' ({DB_PATH})")
     return _TMP_DB
 
 

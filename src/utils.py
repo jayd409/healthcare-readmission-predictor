@@ -45,7 +45,7 @@ footer{{margin-top:32px;color:#888;font-size:.8rem;text-align:center}}
 </style></head><body>
 <h1>{title}</h1>{kpi_html}
 <div class="chart-grid">{charts_html}</div>
-<footer>Jay Desai | jayd409@gmail.com</footer>
+<footer>Jay Desai | desai.p.jay@gmail.com</footer>
 </body></html>"""
     with open(output_path, 'w') as f:
         f.write(html)
